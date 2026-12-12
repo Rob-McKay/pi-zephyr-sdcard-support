@@ -23,7 +23,8 @@ cp "$fw"/bootcode.bin "$fw"/start_cd.elf "$fw"/fixup_cd.dat "$fw"/LICENCE.broadc
 cp "$build_dir/zephyr/zephyr.bin" "$out/boot/zephyr.bin"
 
 # RPI_CORE_FREQ overrides the VPU core clock (MHz); the SD driver tests use
-# it (scripts/sd-hw-test.sh). The console baud rate scales with it.
+# it (scripts/sd-hw-test.sh). The console stays at 115200 baud: at 400 MHz on
+# a real Pi 3A+ it did.
 core_freq=${RPI_CORE_FREQ:-250}
 # kernel_address must match the dram0 base in the board devicetree.
 cat > "$out/boot/config.txt" <<CFG

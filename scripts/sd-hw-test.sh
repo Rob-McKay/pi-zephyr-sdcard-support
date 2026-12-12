@@ -12,7 +12,7 @@
 # Flash the image to a SPARE card (the tests write its last 16 MB), boot the
 # Pi and read the results on the serial console (GPIO 14/15, 115200 baud).
 # RPI_CORE_FREQ=400 sets core_freq in config.txt, for finding 3; the console
-# baud rate then scales with it (400/250 x 115200 = 184320).
+# stays at 115200 baud (seen on a real Pi 3A+, 12 December 2026).
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")/.." && pwd)

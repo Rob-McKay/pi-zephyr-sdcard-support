@@ -16,7 +16,7 @@
 #   SD_QUAL_SCRATCH_MB     scratch area at the end of the card (default 64)
 #   SD_QUAL_SEED           random seed, to repeat a run (default: from the clock)
 #   RPI_CORE_FREQ          VPU core clock in MHz (default 250); the console
-#                          baud rate scales with it
+#                          stays at 115200 baud
 #
 # Flash the image to a SPARE card (the tests write its last
 # SD_QUAL_SCRATCH_MB), boot the Pi and capture the serial console (GPIO

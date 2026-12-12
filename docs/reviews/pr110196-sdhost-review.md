@@ -91,6 +91,8 @@ This project pins `core_freq=250` and `core_freq_min=250` in `config.txt`, so **
 
 **Fix:** read the core clock from the firmware at init (Zephyr's `rpi_fw` driver already supports `GET_CLOCK_RATE`), as Linux does through its firmware clock driver. Failing that, document the `config.txt` requirement in the binding.
 
+**Seen on hardware** (12 December 2026, `make sd-hw-test RPI_CORE_FREQ=400`, [section 7](#7-results-on-a-real-pi-3a)): with `core_freq=400` the SD bus ran at 80 MHz when the SD stack asked for 50 MHz.
+
 ### 4. `SDTOUT` never reprogrammed for the bus clock (Medium)
 
 **Where:** `SDTOUT_RESET_VALUE` (line 119), written once in the reset table (line 159).
@@ -316,7 +318,7 @@ There are two suites. The hardware suite is the confirmation; the model suite ru
 | 1 | `test_f1_multi_block_write_busy` | 127 writes of 128 KB, out of order across the scratch area. After a failure, polls CMD13 to time how long the card really stayed busy | A write fails: the card was busy over 100 ms after CMD12. Depends on the card: likeliest on a slow, nearly full or SDXC card |
 | 2 | `test_f2_failed_read_leaves_card_in_data_state` | Makes a 4-block CMD18 fail (see below), then asks the card its state with CMD13 | Card state is 5 (sending data): no CMD12 was sent |
 | 2 | `test_f2_next_read_after_failure` | Makes a CMD18 of pattern blocks fail, then reads another pattern block normally | The read fails, or succeeds with the wrong block's data |
-| 3 | `test_f3_bus_clock_within_request` | Reads the core clock from the firmware and `SDCDIV`, and works out the real bus clock | Bus runs faster than the stack asked for. Only with `core_freq` above 250: run `make sd-hw-test RPI_CORE_FREQ=400` (the console is then at 184320 baud). The firmware may refuse to move the core clock while `enable_uart=1`; the test prints the clock it got |
+| 3 | `test_f3_bus_clock_within_request` | Reads the core clock from the firmware and `SDCDIV`, and works out the real bus clock | Bus runs faster than the stack asked for. Only with `core_freq` above 250: run `make sd-hw-test RPI_CORE_FREQ=400` (the console stays at 115200 baud). The firmware may refuse to move the core clock while `enable_uart=1`; the test prints the clock it got |
 | 4 | `test_f4_data_timeout_covers_write_busy` | Reads `SDTOUT` and the real bus clock | The hardware data timeout is under the card's write busy limit (250 ms SDHC, 500 ms SDXC, [PLS §4.6.2.2](#ref-write); SDXC means over 32 GB, [PLS §3.3.2](#ref-capacity)): an SDXC card at 50 MHz gives 314 ms |
 | 5 | `test_f5_read_with_timeout_forever` | Single-block read with `SDHC_TIMEOUT_FOREVER` | The read fails: the deadline is already past at the first FIFO stall |
 | 5 | `test_f5_timeout_multiplication_overflow` | CMD13 with a 3,000,000 ms timeout | The sanitizer catches the signed overflow at line 204 |
@@ -579,6 +581,8 @@ So far finding 12 has struck in all nine tests that repeat multi-block reads, ac
 
 So on the hardware: findings 1, 2 (open-ended reads) and 4 are fixed by this repository's patches; 5, 6, 7, 9 and 10 reproduce, and so does finding 2's stale FIFO after a failed single-block read. Finding 8 (a FIFO level above 16) has no hardware test: a corrupt FIFO level can't be provoked.
 
+**`make sd-hw-test RPI_CORE_FREQ=400`**, the same day, Pi and 16 GB card, the same Zephyr build with `core_freq=400` in `config.txt` ([log](logs/2026-12-12-sd-hw-pi3a-sd16gb-core400.log)). The firmware moved the core clock to 400 MHz although the mini UART console is enabled, and the console stayed at 115200 baud (it doesn't scale with the core clock, as this review and the scripts had said). **Finding 3 reproduced**: `test_f3_bus_clock_within_request` failed, `core clock 400000000 Hz (devicetree says 250000000), SD bus asked for 50000000 Hz, runs at 80000000 Hz`: the driver divides the devicetree's 250 MHz, so the bus runs 60% over what the SD stack asked for, and 60% over High Speed's 50 MHz limit. This card coped: `test_f1_multi_block_write_busy`'s 127 writes of 128 KB passed, and finding 6's 1 MB read took 30 ms, **34 MB/s**, beyond the 25 MB/s High Speed allows ([PLS Chapter 2](#ref-features)). The same wrong clock skews finding 4's fix, which counts `SDTOUT` from it: 50,000,000 cycles last 625 ms at 80 MHz, not 1000 ms (still over the 500 ms it must cover). Everything else as at 250 MHz: 1, 2 and 4 pass; 5 (both), 6, 7, 9 and 10 reproduce (finding 9: 3 of 40 reads failed and 23 returned wrong data), and the harness again emptied 128 stale words after finding 5's failed read.
+
 **Zephyr's own suites**, as the PR reports them (`make sd-zephyr-hw-test`), same Pi and card ([log](logs/2026-10-20-zephyr-sdhc-disk_access-pi3a-sdxc64.log)):
 
 | Suite | Result |
@@ -633,8 +637,9 @@ Card timings above are from the SD Association's **SD Specifications Part 1, Phy
   done on the 16 GB card at 50 MHz (12 December 2026, [section
   7](#7-results-on-a-real-pi-3a)); findings 5, 6, 7, 9 and 10 reproduce,
   1, 2 and 4 are fixed by this repository's patches.
-- [ ] **Run `make sd-hw-test RPI_CORE_FREQ=400`** for finding 3, the only
-  finding with a hardware test that hasn't been run in its condition.
+- [x] **Run `make sd-hw-test RPI_CORE_FREQ=400`** for finding 3: done
+  (12 December 2026); finding 3 reproduced, the SD bus at 80 MHz for a
+  50 MHz request.
 - [x] **Widen the bus on cards without High Speed.** Zephyr's SD stack
   (`sdmmc_init_hs()` in `subsys/sd/sdmmc.c`, the same in Zephyr main)
   switched to 4 bits only after switching to High Speed, so a Default

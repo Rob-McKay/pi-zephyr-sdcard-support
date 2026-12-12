@@ -56,7 +56,7 @@ Options (make variables):
 | `SD_QUAL_SOAK_SECONDS` | 600 | Length of the soak (suite 9); 0 skips it. For a release, run an hour or overnight |
 | `SD_QUAL_SCRATCH_MB` | 64 | Size of the area at the end of the card the write tests use (64-1024) |
 | `SD_QUAL_SEED` | from the clock | Random seed. Each run prints the seed it used; set it to repeat a failure exactly |
-| `RPI_CORE_FREQ` | 250 | VPU core clock in MHz, which the SD clock is divided from. At 400 the console runs at 184320 baud |
+| `RPI_CORE_FREQ` | 250 | VPU core clock in MHz, which the SD clock is divided from. The console stays at 115200 baud (at 400 on a real Pi 3A+ it did; an earlier note here said 184320, which was wrong) |
 | `SD_QUAL_TEST_FLAGS=--qemu` | | Also run it on QEMU's emulated Pi 3A+ with a 256 MB card, as a smoke test |
 
 `make sd-qual-test SD_QUAL_TEST_FLAGS=--qemu` passes on QEMU. That shows the

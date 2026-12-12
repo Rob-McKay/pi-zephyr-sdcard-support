@@ -1,0 +1,127 @@
+
+
+
+
+Raspberry Pi Bootcode
+Read File: config.txt, 454
+Read File: start_cd.elf, 844380 (bytes)
+Read File: fixup_cd.dat, 3280 (bytes)
+[0m<inf> sdhc_bcm2835_sdhost: mmc@3f202000 init ok (clk_in=250000000 Hz, bus=4-bit, SDEDM=0x00010800 [FSM=0x0 rd_thr=4 wr_thr=4])[0m
+*** Booting Zephyr OS build 467e846b12e6 ***
+Running TESTSUITE sdhost_hw_basic
+===================================================================
+card: 30535680 blocks (14910 MB), SDHC/SDXC, bus 4-bit at 50000000 Hz, core clock 400000000 Hz
+scratch area: blocks 30502912-30535679 (written by these tests)
+START - test_card_in_transfer_state
+ PASS - test_card_in_transfer_state in 0.016 seconds
+===================================================================
+START - test_pattern_reads_back
+ PASS - test_pattern_reads_back in 0.032 seconds
+===================================================================
+START - test_raw_multi_block_read_and_stop
+ PASS - test_raw_multi_block_read_and_stop in 0.017 seconds
+===================================================================
+TESTSUITE sdhost_hw_basic succeeded
+Running TESTSUITE sdhost_hw_review
+===================================================================
+card: 30535680 blocks (14910 MB), SDHC/SDXC, bus 4-bit at 50000000 Hz, core clock 400000000 Hz
+scratch area: blocks 30502912-30535679 (written by these tests)
+START - test_f10_block_size_over_limit
+[1;31m<err> sdhc_bcm2835_sdhost: PIO read post-xfer error sdhsts=0x00000020[0m
+
+    Assertion failed at CMAKE_SOURCE_DIR/src/main.c:1113: sdhost_hw_review_test_f10_block_size_over_limit: (ret not equal to -EINVAL)
+2048-byte block: got -138, not -EINVAL
+ FAIL - test_f10_block_size_over_limit in 0.039 seconds
+===================================================================
+START - test_f1_multi_block_write_busy
+ PASS - test_f1_multi_block_write_busy in 0.616 seconds
+===================================================================
+START - test_f2_failed_read_leaves_card_in_data_state
+[1;31m<err> sdhc_bcm2835_sdhost: PIO read: timeout edm=0x00010804 blocks=4 words=128[0m
+multi-block read failed with -116
+ PASS - test_f2_failed_read_leaves_card_in_data_state in 0.026 seconds
+===================================================================
+START - test_f2_next_read_after_failure
+[1;31m<err> sdhc_bcm2835_sdhost: PIO read: timeout edm=0x00010804 blocks=4 words=128[0m
+multi-block read of block 30502912 failed with -116
+ PASS - test_f2_next_read_after_failure in 0.028 seconds
+===================================================================
+START - test_f3_bus_clock_within_request
+core clock 400000000 Hz (devicetree says 250000000), SD bus asked for 50000000 Hz, runs at 80000000 Hz
+
+    Assertion failed at CMAKE_SOURCE_DIR/src/main.c:783: sdhost_hw_review_test_f3_bus_clock_within_request: ((actual <= r->card.bus_io.clock) is false)
+SD bus overclocked: 80000000 Hz for 50000000 Hz
+ FAIL - test_f3_bus_clock_within_request in 0.042 seconds
+===================================================================
+START - test_f4_data_timeout_covers_write_busy
+SDTOUT 0x02faf080 at 80000000 Hz = 625 ms; SDHC/SDSC write busy may last 250 ms
+ PASS - test_f4_data_timeout_covers_write_busy in 0.022 seconds
+===================================================================
+START - test_f5_read_with_timeout_forever
+[1;31m<err> sdhc_bcm2835_sdhost: PIO read: timeout edm=0x00010804 blocks=1 words=128[0m
+
+    Assertion failed at CMAKE_SOURCE_DIR/src/main.c:821: sdhost_hw_review_test_f5_read_with_timeout_forever: (ret is non-zero)
+read with SDHC_TIMEOUT_FOREVER failed with -116
+ FAIL - test_f5_read_with_timeout_forever in 0.039 seconds
+===================================================================
+START - test_f5_timeout_multiplication_overflow
+(harness: emptied 128 stale words from the SDHost FIFO)
+CMD13 with a 3,000,000 ms timeout: 0
+
+    Assertion failed at CMAKE_SOURCE_DIR/src/main.c:835: sdhost_hw_review_test_f5_timeout_multiplication_overflow: (ubsan_driver_overflows not equal to 0)
+signed overflow (undefined behaviour) at sdhc_bcm2835_sdhost.c:231
+ FAIL - test_f5_timeout_multiplication_overflow in 0.043 seconds
+===================================================================
+START - test_f6_read_starves_lower_priority
+1 MB read in 30 ms (34133 KB/s); lower-priority thread ran 0 times
+
+    Assertion failed at CMAKE_SOURCE_DIR/src/main.c:916: sdhost_hw_review_test_f6_read_starves_lower_priority: ((runs >= ms / 4) is false)
+lower-priority thread ran 0 times in 30 ms (wants the CPU every 1 ms)
+ FAIL - test_f6_read_starves_lower_priority in 0.090 seconds
+===================================================================
+START - test_f7_pinctrl_pull_up_on_bcm2837
+
+    Assertion failed at CMAKE_SOURCE_DIR/src/main.c:998: sdhost_hw_review_test_f7_pinctrl_pull_up_on_bcm2837: (after is false)
+GPIO 26 still low after pinctrl asked for a pull-up
+ FAIL - test_f7_pinctrl_pull_up_on_bcm2837 in 0.032 seconds
+===================================================================
+START - test_f9_concurrent_requests
+[1;31m<err> sdhc_bcm2835_sdhost: mmc@3f202000 CMD12 stop failed sdhsts=0x00000020 sdcmd=0x0000480c[0m
+[1;31m<err> sdhc_bcm2835_sdhost: PIO read post-xfer error sdhsts=0x00000020[0m
+[1;31m<err> sdhc_bcm2835_sdhost: mmc@3f202000 CMD12 stop failed sdhsts=0x00000008 sdcmd=0x0000480c[0m
+[1;31m<err> sdhc_bcm2835_sdhost: PIO read post-xfer error sdhsts=0x00000008[0m
+[1;31m<err> sdhc_bcm2835_sdhost: PIO read: timeout edm=0x00010801 blocks=21 words=106[0m
+[1;31m<err> sdhc_bcm2835_sdhost: mmc@3f202000 CMD12 stop failed sdhsts=0x00000040 sdcmd=0x0000480c[0m
+thread 0: 2 of 20 reads failed (first -138), 11 returned wrong data
+thread 1: 1 of 20 reads failed (first -116), 12 returned wrong data
+
+    Assertion failed at CMAKE_SOURCE_DIR/src/main.c:1100: sdhost_hw_review_test_f9_concurrent_requests: ((ctx[0].errors + ctx[1].errors + ctx[0].wrong + ctx[1].wrong == 0) is false)
+concurrent requests failed or returned wrong data
+ FAIL - test_f9_concurrent_requests in 10.125 seconds
+===================================================================
+TESTSUITE sdhost_hw_review failed.
+
+------ TESTSUITE SUMMARY START ------
+
+SUITE PASS - 100.00% [sdhost_hw_basic]: pass = 3, fail = 0, skip = 0, total = 3 duration = 0.065 seconds
+ - PASS - [sdhost_hw_basic.test_card_in_transfer_state] duration = 0.016 seconds
+ - PASS - [sdhost_hw_basic.test_pattern_reads_back] duration = 0.032 seconds
+ - PASS - [sdhost_hw_basic.test_raw_multi_block_read_and_stop] duration = 0.017 seconds
+
+SUITE FAIL -  36.36% [sdhost_hw_review]: pass = 4, fail = 7, skip = 0, total = 11 duration = 11.102 seconds
+ - FAIL - [sdhost_hw_review.test_f10_block_size_over_limit] duration = 0.039 seconds
+ - PASS - [sdhost_hw_review.test_f1_multi_block_write_busy] duration = 0.616 seconds
+ - PASS - [sdhost_hw_review.test_f2_failed_read_leaves_card_in_data_state] duration = 0.026 seconds
+ - PASS - [sdhost_hw_review.test_f2_next_read_after_failure] duration = 0.028 seconds
+ - FAIL - [sdhost_hw_review.test_f3_bus_clock_within_request] duration = 0.042 seconds
+ - PASS - [sdhost_hw_review.test_f4_data_timeout_covers_write_busy] duration = 0.022 seconds
+ - FAIL - [sdhost_hw_review.test_f5_read_with_timeout_forever] duration = 0.039 seconds
+ - FAIL - [sdhost_hw_review.test_f5_timeout_multiplication_overflow] duration = 0.043 seconds
+ - FAIL - [sdhost_hw_review.test_f6_read_starves_lower_priority] duration = 0.090 seconds
+ - FAIL - [sdhost_hw_review.test_f7_pinctrl_pull_up_on_bcm2837] duration = 0.032 seconds
+ - FAIL - [sdhost_hw_review.test_f9_concurrent_requests] duration = 10.125 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+PROJECT EXECUTION FAILED
