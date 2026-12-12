@@ -7,7 +7,15 @@
 #     finding fails the build.
 # Third-party and upstream code keeps its own flags and is not linted.
 
-set(SD_WARNING_FLAGS -Wall -Wextra -Wpedantic -Werror)
+# Zephyr's variadic macros (zassert_*() without a message, ZTEST_F(), the
+# time unit conversions) are designed to be called with nothing for their
+# "..." (a GNU extension), and clang reports that at the call site, in our
+# code, where including Zephyr as system headers doesn't hide it. Zephyr
+# hid it with -Wno-gnu until main's aef5325ab3d (27 November 2026); it is
+# Zephyr's macro design, not this code's, so only that one diagnostic is
+# off.
+set(SD_WARNING_FLAGS -Wall -Wextra -Wpedantic -Werror
+  -Wno-gnu-zero-variadic-macro-arguments)
 
 option(SD_CLANG_TIDY "Run clang-tidy on this repository's code as it compiles" ON)
 

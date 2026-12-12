@@ -23,7 +23,11 @@ Every target with our code calls `sd_strict_warnings()` from
 `cmake/strict.cmake`, which:
 
 - compiles with `-Wall -Wextra -Wpedantic -Werror`: any warning fails the
-  build;
+  build. The one exception is
+  `-Wno-gnu-zero-variadic-macro-arguments`: Zephyr's variadic macros
+  (`zassert_ok(x)` without a message, `ZTEST_F()`) are meant to be called
+  with nothing for their `...`, and clang reports that at every call site;
+  Zephyr itself built with `-Wno-gnu` until November 2026;
 - runs clang-tidy on each source as it compiles (CMake's `C_CLANG_TIDY`),
   with the checks in `.clang-tidy`, all as errors. A finding fails the
   build like a compiler error. clang-tidy 20 or later must be installed
