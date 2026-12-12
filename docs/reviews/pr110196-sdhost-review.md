@@ -562,6 +562,23 @@ So far finding 12 has struck in all nine tests that repeat multi-block reads, ac
 | Concurrency | All data right, 17.4 s (23.4 s); **the lower-priority thread ran 0 times** (0): finding 6, on a fourth card |
 | Recovery | 20 power cycles, slowest card init 16 ms (42 ms); the unanswered CMD2 left the card working |
 
+**`make sd-hw-test` on hardware**, 12 December 2026, the 16 GB card of the sixteenth run, High Speed at 50 MHz, the same Zephyr build (main `467e846b12e6`, the merged driver with this repository's four patches) ([log](logs/2026-12-12-sd-hw-pi3a-sd16gb.log)). The first hardware run of [`tests/sdhost_hw`](../../tests/sdhost_hw) ([section 6.1](#61-on-a-real-pi-3a)): `sdhost_hw_review` asserts what a correct driver does, so a FAIL is a finding reproduced on the hardware. `sdhost_hw_basic` passed 3/3; `sdhost_hw_review` 5 of 11.
+
+| Finding | Test | Result |
+|---|---|---|
+| 1 | `test_f1_multi_block_write_busy` | **Pass**: 127 writes of 128 KB with no failure (`sdhost-busy-timeouts.patch`) |
+| 2 | `test_f2_failed_read_leaves_card_in_data_state`, `test_f2_next_read_after_failure` | **Pass**: after a failed 4-block CMD18 the card is back in the transfer state and the next read is right (`sdhost-stop-open-read.patch` stops a failed open-ended read). The single-block case is not fixed: after finding 5's failed CMD17, the harness found and emptied **128 stale words** (the whole block) from the FIFO, the stale data `tests/sdhost_review`'s `test_f2_stale_fifo_after_timeout` predicts would reach the next read |
+| 3 | `test_f3_bus_clock_within_request` | Pass, as expected at `core_freq` 250 MHz (50 MHz asked, 50 MHz run). Reproducing it needs `RPI_CORE_FREQ=400` |
+| 4 | `test_f4_data_timeout_covers_write_busy` | **Pass**: SDTOUT `0x02faf080`, 1000 ms at 50 MHz (`sdhost-data-timeout.patch`) |
+| 5 | `test_f5_read_with_timeout_forever` | **Fail, reproduced**: a single-block read with `SDHC_TIMEOUT_FOREVER` gave up at the first FIFO stall, -116 (-ETIMEDOUT) |
+| 5 | `test_f5_timeout_multiplication_overflow` | **Fail, reproduced**: a CMD13 with a 3,000,000 ms timeout succeeded, but UBSan caught the signed overflow (undefined behaviour) of `timeout_ms * 1000` in `sdhost_wait_cmd_done()` (line 231 of the patched driver) |
+| 6 | `test_f6_read_starves_lower_priority` | **Fail, reproduced**: a 1 MB read took 46 ms (22.3 MB/s) and a lower-priority thread ran 0 times. Left to be fixed upstream |
+| 7 | `test_f7_pinctrl_pull_up_on_bcm2837` | **Fail, reproduced**: GPIO 26 stayed low after pinctrl asked for a pull-up: the pinctrl driver in Zephyr main still doesn't apply pulls on the BCM2710 |
+| 9 | `test_f9_concurrent_requests` | **Fail, reproduced**: two threads calling `sdhc_request()` directly, 20 reads each: 8 reads failed (CMD12 stops and CRC errors) and **27 of the 40 returned wrong data**. The SD stack serialises its own users with `card->lock`, so the disk and file system path is not affected (suite 7 of the qualification runs) |
+| 10 | `test_f10_block_size_over_limit` | **Fail, reproduced**: a 2048-byte block (the host's limit is 1024) was accepted and sent to the card, failing with a CRC error, -138 (-EILSEQ), not refused with -EINVAL |
+
+So on the hardware: findings 1, 2 (open-ended reads) and 4 are fixed by this repository's patches; 5, 6, 7, 9 and 10 reproduce, and so does finding 2's stale FIFO after a failed single-block read. Finding 8 (a FIFO level above 16) has no hardware test: a corrupt FIFO level can't be provoked.
+
 **Zephyr's own suites**, as the PR reports them (`make sd-zephyr-hw-test`), same Pi and card ([log](logs/2026-10-20-zephyr-sdhc-disk_access-pi3a-sdxc64.log)):
 
 | Suite | Result |
@@ -611,10 +628,13 @@ Card timings above are from the SD Association's **SD Specifications Part 1, Phy
   run too: done from the fourth run on, on four cards (2 GB, 16 GB, 32 GB
   and 64 GB SDXC); the latest, the fifteenth and sixteenth, passed every
   test ([section 7](#7-results-on-a-real-pi-3a)).
-- [ ] **Test on a real Pi 3A+.** Run `make sd-hw-test` on a **spare**
-  card ([section 6.1](#61-on-a-real-pi-3a)) and keep the console log.
-  Try at least one SDXC card (over 32 GB) for findings 1 and 4, and a
-  second run with `RPI_CORE_FREQ=400` for finding 3.
+- [x] **Test on a real Pi 3A+.** Run `make sd-hw-test` on a **spare**
+  card ([section 6.1](#61-on-a-real-pi-3a)) and keep the console log:
+  done on the 16 GB card at 50 MHz (12 December 2026, [section
+  7](#7-results-on-a-real-pi-3a)); findings 5, 6, 7, 9 and 10 reproduce,
+  1, 2 and 4 are fixed by this repository's patches.
+- [ ] **Run `make sd-hw-test RPI_CORE_FREQ=400`** for finding 3, the only
+  finding with a hardware test that hasn't been run in its condition.
 - [x] **Widen the bus on cards without High Speed.** Zephyr's SD stack
   (`sdmmc_init_hs()` in `subsys/sd/sdmmc.c`, the same in Zephyr main)
   switched to 4 bits only after switching to High Speed, so a Default

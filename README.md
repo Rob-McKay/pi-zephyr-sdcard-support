@@ -12,7 +12,10 @@ results and fixes that can be offered upstream.
 
 - **Review:** twelve findings, from undefined behaviour to a race that
   wedges the card ([review](docs/reviews/pr110196-sdhost-review.md)).
-  Findings 1, 2, 4 and 6 reproduced on hardware, and 12 was found there.
+  Findings 1, 2, 4 and 6 reproduced on hardware, and 12 was found there;
+  the first hardware run of `make sd-hw-test` (12 December 2026,
+  [log](docs/reviews/logs/2026-12-12-sd-hw-pi3a-sd16gb.log)) also
+  reproduced 5, 7, 9 and 10, with 1, 2 and 4 fixed by the patches here.
 - **Fixes:** `zephyr/patches/zephyr/sdhost-stop-open-read.patch` stops a
   multi-block read that runs on into the next block (finding 12), and a
   failed one (finding 2 for reads). `sdhost-busy-timeouts.patch` waits as
