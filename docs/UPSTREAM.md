@@ -24,7 +24,7 @@ patches, run `make image`**.
 | `sdhost-stop-open-read.patch` | none yet (on top of the driver) | Stops a multi-block read that runs on, and a failed one: review findings 12, and 2 for reads | Found and confirmed on a real Pi 3A+ (eighth run: every test passed, no run-ons in over 100,000 multi-block reads). Not yet sent upstream |
 | `sdhost-busy-timeouts.patch` | none yet (on top of the driver and the patch above) | Waits as long as the spec allows for a card's busy after a write's CMD12 (at least 500 ms) and after other busy commands (500 ms; 10 s for an erase): review finding 1 | Found on a real Pi 3A+ (tenth run, a 2 GB card: writes and an erase reported as failed although they succeeded). Tested by `tests/sdhost_review`, and confirmed on the Pi (eleventh run: every write passed, with busy of up to 359 ms). Not yet sent upstream |
 | `sdhost-data-timeout.patch` | none yet (on top of the driver and the patches above) | Reprograms the controller's data timeout (`SDTOUT`, counted in bus clock cycles) for 1 s whenever `set_io()` sets the clock: review finding 4 | Seen on a real Pi 3A+ at 50 MHz on two cards (314 ms; the 64 GB SDXC card in runs 4-9, a 32 GB card in run 14). Tested by `tests/sdhost_review`; not yet run on the Pi. Not yet sent upstream |
-| `rpi-fw-bus-address.patch` | none yet | Gives the VideoCore the shared buffer's bus address (through the mailbox bus's `dma-ranges`, 0xC0000000 on BCM2837), not its ARM physical address, and makes the reply check compare against that address. Without it the firmware never answers on a real Pi 3A+; the tests read the core clock through it | Main's `f395ab2221e` (11 November 2026) took this patch's earlier other half, a 1 s reply timeout, and added a check that a reply carries the buffer's address, the physical one; this patch now changes that check too, or every reply would be rejected. Works on QEMU on the new pin (the core clock is read); not yet run on the Pi in this form. Not yet sent upstream |
+| `rpi-fw-bus-address.patch` | none yet | Gives the VideoCore the shared buffer's bus address (through the mailbox bus's `dma-ranges`, 0xC0000000 on BCM2837), not its ARM physical address, and makes the reply check compare against that address. Without it the firmware never answers on a real Pi 3A+; the tests read the core clock through it | Main's `f395ab2221e` (11 November 2026) took this patch's earlier other half, a 1 s reply timeout, and added a check that a reply carries the buffer's address, the physical one; this patch now changes that check too, or every reply would be rejected. Works on QEMU on the new pin (the core clock is read), and on a real Pi 3A+ in this form (fifteenth run: the core clock read as 250 MHz). Not yet sent upstream |
 
 ### No longer carried
 
@@ -41,8 +41,8 @@ main, and the driver itself on 25 November 2026.
 Main fixed the 4-bit bus itself in `a8937199708` ("negotiate bus
 width independently of high speed", 4 November 2026): it moves bus-width
 negotiation out of `sdmmc_init_hs()` rather than widening the bus there.
-`tests/sd_bus_width` passes against it; the 2 GB card's `test_bus_4bit`
-is the hardware check still to run.
+`tests/sd_bus_width` passes against it, and so did the 2 GB card's
+`test_bus_4bit` on a real Pi 3A+ (fifteenth run, 4 bits at 25 MHz).
 
 The board support PR of the same series,
 [#110189](https://github.com/zephyrproject-rtos/zephyr/pull/110189), has

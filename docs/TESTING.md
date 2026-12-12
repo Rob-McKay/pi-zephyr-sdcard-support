@@ -178,7 +178,10 @@ v4.5.0. Random 4 KB writes stayed busy for up to 375 ms after CMD12,
 within the 500 ms the driver now allows (finding 1), and suite 7's
 lower-priority thread ran 0 times (finding 6). A 32 GB High Speed card
 (the fourteenth run, also on v4.5.0) passed everything but finding 4's
-check: at 50 MHz the data timeout is 314 ms.
+check: at 50 MHz the data timeout is 314 ms. On Zephyr main, with the
+driver as merged and `sdhost-data-timeout.patch`, the 2 GB card passed
+every test again (the fifteenth run, 12 December 2026), its data timeout
+now 1 s.
 
 ## Reading the results
 

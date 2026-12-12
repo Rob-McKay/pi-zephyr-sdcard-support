@@ -102,7 +102,7 @@ This project pins `core_freq=250` and `core_freq_min=250` in `config.txt`, so **
 
 **Fix:** reprogram `SDTOUT` in `set_io` whenever the divider changes, for a fixed time of at least 500 ms. As I understand it, Linux sets it to half the clock rate, i.e. 500 ms.
 
-**Fixed here** by `zephyr/patches/zephyr/sdhost-data-timeout.patch`: `set_io()` now writes `SDTOUT` with the divider, for 1 s at the bus clock that divider gives (Linux's 500 ms is exactly the spec's figure; 1 s leaves a margin over it, and still fails a card that never answers within a second). It applies from identification at 400 kHz to High Speed at 50 MHz. One knock-on: when `sdhost-stop-open-read.patch` stops a read that ran on, the block the stop cuts short ends only when this timeout expires, so the stop now waits at least 1.1 s for it, whatever data timeout the request gave (a request with none gets the driver's 500 ms default, which would otherwise end the stop first; the SD stack's own reads give 10 s). `tests/sdhost_review` checks 50 MHz, that the timeout is between 500 ms and 2 s at 400 kHz, 25 MHz and 50 MHz, and a run-on read with no data timeout; all three fail without the patch. **Seen on the Pi** before the fix, on two cards at 50 MHz (the 64 GB SDXC card, runs 4-9, and the 32 GB card, run 14): 314 ms. Not yet confirmed on the Pi with the patch: the next run at 50 MHz should report `SDTOUT 50000000 cycles = 1000 ms` and pass `test_data_timeout_covers_busy`.
+**Fixed here** by `zephyr/patches/zephyr/sdhost-data-timeout.patch`: `set_io()` now writes `SDTOUT` with the divider, for 1 s at the bus clock that divider gives (Linux's 500 ms is exactly the spec's figure; 1 s leaves a margin over it, and still fails a card that never answers within a second). It applies from identification at 400 kHz to High Speed at 50 MHz. One knock-on: when `sdhost-stop-open-read.patch` stops a read that ran on, the block the stop cuts short ends only when this timeout expires, so the stop now waits at least 1.1 s for it, whatever data timeout the request gave (a request with none gets the driver's 500 ms default, which would otherwise end the stop first; the SD stack's own reads give 10 s). `tests/sdhost_review` checks 50 MHz, that the timeout is between 500 ms and 2 s at 400 kHz, 25 MHz and 50 MHz, and a run-on read with no data timeout; all three fail without the patch. **Seen on the Pi** before the fix, on two cards at 50 MHz (the 64 GB SDXC card, runs 4-9, and the 32 GB card, run 14): 314 ms. **Confirmed on the Pi at 25 MHz** (fifteenth run, 2 GB card): `SDTOUT 25000000 cycles = 1000 ms`. Not yet confirmed at 50 MHz: the next run on the 32 GB or SDXC card should report `SDTOUT 50000000 cycles = 1000 ms` and pass `test_data_timeout_covers_busy`.
 
 ### 5. Timeout arithmetic: UB and IB (Medium)
 
@@ -532,6 +532,21 @@ So far finding 12 has struck in all nine tests that repeat multi-block reads, ac
 | Concurrency | All data right, 23.4 s (22.0 s); **the lower-priority thread ran 0 times** (0): finding 6, on a third card |
 | Recovery | 20 power cycles, slowest card init 42 ms (41 ms) |
 
+**Fifteenth run**, 12 December 2026, the same Pi and 2 GB card ([log](logs/2026-12-12-sd-qual-pi3a-sd2gb-run15.log)): the first on **Zephyr main** (`467e846b12e6`, 11 December 2026), with the SDHost driver as merged into Zephyr (`dde0e0565b0`, PR #110196) and this repository's four patches. `zephyr.bin` is CRC-32 `deb8bbad`, the same as the image built in the development container. **Every test passed**: 37 tests in 10 suites, the 600 s soak and its final verify, and no recovery.
+
+| Area | Result (thirteenth run, v4.5.0 with seven patches) |
+|---|---|
+| **Bus width** | 4 bits at 25 MHz (4 bits): `test_bus_4bit` passed with **Zephyr main's own fix** (`a8937199708`) in place of `sdmmc-4bit-without-hs.patch`, which has gone |
+| **Firmware mailbox** | The core clock was read from the firmware, 250 MHz (`test_bus_clock_in_spec` passed): the reduced `rpi-fw-bus-address.patch`, whose reply check now compares the bus address, works on hardware alongside main's own mailbox changes (`f395ab2221e`) |
+| **Finding 4** (`sdhost-data-timeout.patch`) | **SDTOUT 25,000,000 cycles = 1000 ms at 25 MHz** (629 ms, the reset value): the patch reprograms it on hardware. The 50 MHz check, where the reset value gave only 314 ms, needs the 32 GB or SDXC card |
+| Bounds | `test_4_wrapping_range_refused` passed with #123216 from Zephyr itself (`f513d993a397`), in place of `sd-ops-bounds-overflow.patch` |
+| Speed | Sequential reads to 12.0 MB/s (12.0), writes to 10.4 MB/s (10.4); the multi-block stress test 1,000 reads, 129,023 blocks at 10.9 MB/s (10.9); random 4 KB reads 1,160/s, average 0.86 ms (1,163/s, 0.86 ms) |
+| **Finding 1** | No write or erase failed. Random 4 KB writes: 4 a second, 1.7 ms minimum, 237 ms average, **372.8 ms** maximum (2.1, 236 and 374.9 ms): within the 500 ms allowed, and no longer rising (359.1, 369.7, 374.9, then 372.8 ms over runs 11-15) |
+| Erase | 8 MB in 23 ms (24 ms) |
+| Soak | 600 s: 2,607 writes (187 MB), 3,158 reads (217 MB), 185 erases, every read checked; final verify passed (2,595, 193 MB; 2,888, 215 MB; 170) |
+| Concurrency | All data right, 70.8 s (70.6 s); **the lower-priority thread ran 0 times** (0): finding 6 is unchanged |
+| Recovery | 20 power cycles, slowest card init 28 ms (28 ms); the CID ioctl's unanswered CMD2 left the card working (`CONFIG_SD_RETAIN_CID` is off) |
+
 **Zephyr's own suites**, as the PR reports them (`make sd-zephyr-hw-test`), same Pi and card ([log](logs/2026-10-20-zephyr-sdhc-disk_access-pi3a-sdxc64.log)):
 
 | Suite | Result |
@@ -593,10 +608,10 @@ Card timings above are from the SD Association's **SD Specifications Part 1, Phy
   the patch went when the pin moved to main.
 - [x] **Rerun the 2 GB card with that fix**, with the test image written
   to it (eleventh run): 4 bits, four times the speed, every test passed.
-- [ ] **Run the qualification image on the new pin** (main `467e846b12e6`,
-  11 December 2026, with the merged driver): the 2 GB card, to check main's own bus-width fix
-  (`test_bus_4bit`) and the reworked firmware patch on hardware, and the
-  32 GB or SDXC card at 50 MHz for finding 4's fix
+- [x] **Run the qualification image on Zephyr main** with the 2 GB card
+  (fifteenth run, main `467e846b12e6`): every test passed, with main's own
+  bus-width fix, the reduced firmware patch and a 1 s data timeout.
+- [ ] **Run it on the 32 GB or SDXC card** at 50 MHz for finding 4's fix
   (`test_data_timeout_covers_busy`).
 - [ ] **Read FAT16 in the qualification harness**, so a card with its
   factory FAT16 partition (most cards of 2 GB or less) gets its boot
