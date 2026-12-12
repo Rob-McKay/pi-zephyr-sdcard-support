@@ -182,7 +182,8 @@ check: at 50 MHz the data timeout is 314 ms. On Zephyr main, with the
 driver as merged and `sdhost-data-timeout.patch`, the 2 GB card passed
 every test again (the fifteenth run, 12 December 2026), its data timeout
 now 1 s, and so did a 16 GB High Speed card at 50 MHz (the sixteenth run),
-the first run at 50 MHz with no failure.
+the first run at 50 MHz with no failure, and the 64 GB SDXC card (the
+seventeenth), the first time it passed finding 4's check.
 
 ## Reading the results
 

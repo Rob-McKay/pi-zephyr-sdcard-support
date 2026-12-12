@@ -104,7 +104,7 @@ This project pins `core_freq=250` and `core_freq_min=250` in `config.txt`, so **
 
 **Fix:** reprogram `SDTOUT` in `set_io` whenever the divider changes, for a fixed time of at least 500 ms. As I understand it, Linux sets it to half the clock rate, i.e. 500 ms.
 
-**Fixed here** by `zephyr/patches/zephyr/sdhost-data-timeout.patch`: `set_io()` now writes `SDTOUT` with the divider, for 1 s at the bus clock that divider gives (Linux's 500 ms is exactly the spec's figure; 1 s leaves a margin over it, and still fails a card that never answers within a second). It applies from identification at 400 kHz to High Speed at 50 MHz. One knock-on: when `sdhost-stop-open-read.patch` stops a read that ran on, the block the stop cuts short ends only when this timeout expires, so the stop now waits at least 1.1 s for it, whatever data timeout the request gave (a request with none gets the driver's 500 ms default, which would otherwise end the stop first; the SD stack's own reads give 10 s). `tests/sdhost_review` checks 50 MHz, that the timeout is between 500 ms and 2 s at 400 kHz, 25 MHz and 50 MHz, and a run-on read with no data timeout; all three fail without the patch. **Seen on the Pi** before the fix, on two cards at 50 MHz (the 64 GB SDXC card, runs 4-9, and the 32 GB card, run 14): 314 ms. **Confirmed on the Pi at 25 MHz** (fifteenth run, 2 GB card): `SDTOUT 25000000 cycles = 1000 ms`. **Confirmed at 50 MHz** (sixteenth run, a 16 GB High Speed card): `SDTOUT 50000000 cycles = 1000 ms`, and `test_data_timeout_covers_busy` passes.
+**Fixed here** by `zephyr/patches/zephyr/sdhost-data-timeout.patch`: `set_io()` now writes `SDTOUT` with the divider, for 1 s at the bus clock that divider gives (Linux's 500 ms is exactly the spec's figure; 1 s leaves a margin over it, and still fails a card that never answers within a second). It applies from identification at 400 kHz to High Speed at 50 MHz. One knock-on: when `sdhost-stop-open-read.patch` stops a read that ran on, the block the stop cuts short ends only when this timeout expires, so the stop now waits at least 1.1 s for it, whatever data timeout the request gave (a request with none gets the driver's 500 ms default, which would otherwise end the stop first; the SD stack's own reads give 10 s). `tests/sdhost_review` checks 50 MHz, that the timeout is between 500 ms and 2 s at 400 kHz, 25 MHz and 50 MHz, and a run-on read with no data timeout; all three fail without the patch. **Seen on the Pi** before the fix, on two cards at 50 MHz (the 64 GB SDXC card, runs 4-9, and the 32 GB card, run 14): 314 ms. **Confirmed on the Pi at 25 MHz** (fifteenth run, 2 GB card): `SDTOUT 25000000 cycles = 1000 ms`. **Confirmed at 50 MHz** (sixteenth run, a 16 GB High Speed card): `SDTOUT 50000000 cycles = 1000 ms`, and `test_data_timeout_covers_busy` passes, and on the 64 GB SDXC card itself (seventeenth run), where every test passed too.
 
 ### 5. Timeout arithmetic: UB and IB (Medium)
 
@@ -564,6 +564,19 @@ So far finding 12 has struck in all nine tests that repeat multi-block reads, ac
 | Concurrency | All data right, 17.4 s (23.4 s); **the lower-priority thread ran 0 times** (0): finding 6, on a fourth card |
 | Recovery | 20 power cycles, slowest card init 16 ms (42 ms); the unanswered CMD2 left the card working |
 
+**Seventeenth run**, 12 December 2026, the same build (`zephyr.bin` CRC-32 `deb8bbad`, Zephyr main `467e846b12e6`) on the **64 GB SDXC card** of runs 2-9 (124,735,488 blocks, 60,906 MB: SDXC, [PLS §3.3.2](#ref-capacity)), High Speed: 4 bits at **50 MHz** ([log](logs/2026-12-12-sd-qual-pi3a-sdxc64-run17.log)). **Every test passed**: 37 tests in 10 suites, the 600 s soak and its final verify, and no recovery. This is the card finding 4 is about (an SDXC card may stay busy for up to 500 ms on a write), and the first run on it with nothing failing: in every earlier run it failed finding 4's check.
+
+| Area | Result (64 GB SDXC card, seventeenth run; the ninth run, v4.4 era, in brackets) |
+|---|---|
+| **Finding 4** (`sdhost-data-timeout.patch`) | **SDTOUT 50,000,000 cycles = 1000 ms at 50 MHz** (314 ms): `test_data_timeout_covers_busy` passes on an SDXC card |
+| Speed | Sequential reads to 24.0 MB/s (23.5), writes to 19.2 MB/s (20.9); the multi-block stress test 1,000 reads, 123,534 blocks at 21.3 MB/s (20.3) |
+| Random 4 KB | Reads 1,138/s, average 0.88 ms, maximum 4.0 ms (1,218/s, 0.82 ms, 3.6 ms); writes 880/s, average 1.1 ms, maximum **6.8 ms** (603/s, 1.7 ms, 63.7 ms) |
+| Erase | 8 MB in 7 ms (12 ms); erased blocks read as 0x00 |
+| Bounds | Both refusal tests passed, the wrapping range with #123216 from Zephyr itself |
+| Soak | 600 s: 43,362 writes (3.3 GB), 50,304 reads (3.9 GB), 2,899 erases, every read checked; final verify passed. 5.8 / 6.7 MB/s (48,038, 3.6 GB; 55,554, 4.3 GB; 3,158; 6.4 / 7.5 MB/s) |
+| Concurrency | All data right, 22.9 s (22.0 s); **the lower-priority thread ran 0 times** (0): finding 6 |
+| Recovery | 20 power cycles, slowest card init 41 ms (41 ms); the unanswered CMD2 left the card working |
+
 **`make sd-hw-test` on hardware**, 12 December 2026, the 16 GB card of the sixteenth run, High Speed at 50 MHz, the same Zephyr build (main `467e846b12e6`, the merged driver with this repository's four patches) ([log](logs/2026-12-12-sd-hw-pi3a-sd16gb.log)). The first hardware run of [`tests/sdhost_hw`](../../tests/sdhost_hw) ([section 6.1](#61-on-a-real-pi-3a)): `sdhost_hw_review` asserts what a correct driver does, so a FAIL is a finding reproduced on the hardware. `sdhost_hw_basic` passed 3/3; `sdhost_hw_review` 5 of 11.
 
 | Finding | Test | Result |
@@ -630,7 +643,7 @@ Card timings above are from the SD Association's **SD Specifications Part 1, Phy
 - [x] **Flash the qualification image** (`out/sd-qual-test/sdcard.img`) to
   a spare card, so the write, erase, concurrency, recovery and soak suites
   run too: done from the fourth run on, on four cards (2 GB, 16 GB, 32 GB
-  and 64 GB SDXC); the latest, the fifteenth and sixteenth, passed every
+  and 64 GB SDXC); the latest, the fifteenth to seventeenth, passed every
   test ([section 7](#7-results-on-a-real-pi-3a)).
 - [x] **Test on a real Pi 3A+.** Run `make sd-hw-test` on a **spare**
   card ([section 6.1](#61-on-a-real-pi-3a)) and keep the console log:
@@ -654,7 +667,8 @@ Card timings above are from the SD Association's **SD Specifications Part 1, Phy
   (fifteenth run, main `467e846b12e6`): every test passed, with main's own
   bus-width fix, the reduced firmware patch and a 1 s data timeout.
 - [x] **Run it at 50 MHz** for finding 4's fix (sixteenth run, a 16 GB
-  High Speed card): 1000 ms, every test passed.
+  High Speed card; seventeenth, the 64 GB SDXC card): 1000 ms, every test
+  passed on both.
 - [ ] **Read FAT16 in the qualification harness**, so a card with its
   factory FAT16 partition (most cards of 2 GB or less) gets its boot
   partition checked; or write the test image to such cards, as

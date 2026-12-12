@@ -65,6 +65,11 @@ results and fixes that can be offered upstream.
   failure: the data timeout is now 1000 ms there (314 ms before, finding
   4). Reads reach 24.0 MB/s, writes 23.0 MB/s; the soak wrote 3.3 GB and
   read 3.8 GB.
+- **The 64 GB SDXC card on Zephyr main** (12 December 2026, seventeenth
+  run, [log](docs/reviews/logs/2026-12-12-sd-qual-pi3a-sdxc64-run17.log)):
+  **every test passed at 50 MHz**, the first time on this card, which had
+  failed finding 4's check in every earlier run. Reads reach 24.0 MB/s,
+  writes 19.2 MB/s; the slowest random write took 6.8 ms.
 - **Zephyr's own suites** on the same Pi and card: `sdhc` 5/5,
   `disk_access` 3/3.
 - **Upstream:** the SD stack's range-check fix, Zephyr PR
