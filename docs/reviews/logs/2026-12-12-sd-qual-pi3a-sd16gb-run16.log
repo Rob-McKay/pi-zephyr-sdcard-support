@@ -1,0 +1,273 @@
+
+
+
+
+Raspberry Pi Bootcode
+Read File: config.txt, 454
+Read File: start_cd.elf, 844380 (bytes)
+Read File: fixup_cd.dat, 3280 (bytes)
+[0m<inf> sdhc_bcm2835_sdhost: mmc@3f202000 init ok (clk_in=250000000 Hz, bus=4-bit, SDEDM=0x00010800 [FSM=0x0 rd_thr=4 wr_thr=4])[0m
+*** Booting Zephyr OS build 467e846b12e6 ***
+Running TESTSUITE sdcard_1_identify
+===================================================================
+card: 30535680 blocks of 512 bytes (14910 MB)
+bus: 4-bit, core clock 250000000 Hz / (SDCDIV 3 + 2) = 50000000 Hz
+scratch area: blocks 30404608-30535679 (64 MB, written by these tests)
+random seed: 11891573 (CONFIG_SDCARD_HW_SEED repeats it)
+START - test_bus_4bit
+ PASS - test_bus_4bit in 0.001 seconds
+===================================================================
+START - test_bus_clock_in_spec
+SD bus clock 50000000 Hz
+ PASS - test_bus_clock_in_spec in 0.003 seconds
+===================================================================
+START - test_data_timeout_covers_busy
+SDTOUT 50000000 cycles = 1000 ms at 50000000 Hz
+ PASS - test_data_timeout_covers_busy in 0.005 seconds
+===================================================================
+START - test_disk_ready
+ PASS - test_disk_ready in 0.001 seconds
+===================================================================
+START - test_ioctls
+ PASS - test_ioctls in 0.001 seconds
+===================================================================
+TESTSUITE sdcard_1_identify succeeded
+Running TESTSUITE sdcard_2_bootfs
+===================================================================
+boot partition at block 2048: 1 blocks a cluster, 7 files
+START - test_1_layout
+ PASS - test_1_layout in 0.001 seconds
+===================================================================
+START - test_2_config_txt
+ PASS - test_2_config_txt in 0.001 seconds
+===================================================================
+START - test_3_files_read_consistently
+LICENC~1.BRO     1594 bytes  crc32 ac43b6db  (3 ms for the 3 reads)
+BOOTCODE.BIN    52624 bytes  crc32 53c9b136  (116 ms for the 3 reads)
+CONFIG.TXT        454 bytes  crc32 f04fd842  (0 ms for the 3 reads)
+FIXUP_CD.DAT     3280 bytes  crc32 5aec4a9b  (7 ms for the 3 reads)
+START_CD.ELF   844380 bytes  crc32 0a4e81da  (1945 ms for the 3 reads)
+ZEPHYR.BIN    3452932 bytes  crc32 deb8bbad  (8078 ms for the 3 reads)
+ZEPHYR.CRC          9 bytes  crc32 51014fda  (0 ms for the 3 reads)
+ PASS - test_3_files_read_consistently in 10.193 seconds
+===================================================================
+START - test_4_image_crc_matches_host
+ PASS - test_4_image_crc_matches_host in 2.693 seconds
+===================================================================
+START - test_5_multi_block_read_stress
+1000 multi-block reads, 125478 blocks, 21712 kB/s
+ PASS - test_5_multi_block_read_stress in 3.384 seconds
+===================================================================
+TESTSUITE sdcard_2_bootfs succeeded
+Running TESTSUITE sdcard_3_integrity
+===================================================================
+START - test_1_patterns
+ PASS - test_1_patterns in 0.021 seconds
+===================================================================
+START - test_2_transfer_sizes
+ PASS - test_2_transfer_sizes in 0.620 seconds
+===================================================================
+START - test_3_chunking
+ PASS - test_3_chunking in 0.313 seconds
+===================================================================
+START - test_4_misaligned_buffers
+ PASS - test_4_misaligned_buffers in 0.020 seconds
+===================================================================
+START - test_5_neighbours_untouched
+ PASS - test_5_neighbours_untouched in 0.028 seconds
+===================================================================
+START - test_6_overwrite
+ PASS - test_6_overwrite in 0.056 seconds
+===================================================================
+START - test_7_address_bits
+ PASS - test_7_address_bits in 0.025 seconds
+===================================================================
+START - test_8_random_mix
+ PASS - test_8_random_mix in 5.879 seconds
+===================================================================
+TESTSUITE sdcard_3_integrity succeeded
+Running TESTSUITE sdcard_4_bounds
+===================================================================
+START - test_1_first_blocks
+ PASS - test_1_first_blocks in 0.004 seconds
+===================================================================
+START - test_2_last_blocks
+ PASS - test_2_last_blocks in 0.007 seconds
+===================================================================
+START - test_3_past_the_end_refused
+ PASS - test_3_past_the_end_refused in 0.001 seconds
+===================================================================
+START - test_4_wrapping_range_refused
+ PASS - test_4_wrapping_range_refused in 0.001 seconds
+===================================================================
+START - test_5_whole_range_sampled
+ PASS - test_5_whole_range_sampled in 5.479 seconds
+===================================================================
+TESTSUITE sdcard_4_bounds succeeded
+Running TESTSUITE sdcard_5_erase
+===================================================================
+START - test_1_small_erase_exact
+erased blocks read as 0xff
+ PASS - test_1_small_erase_exact in 0.015 seconds
+===================================================================
+START - test_2_single_block_then_write
+ PASS - test_2_single_block_then_write in 0.009 seconds
+===================================================================
+START - test_3_large_erase
+8 MB erase: 0 after 6 ms
+ PASS - test_3_large_erase in 1.375 seconds
+===================================================================
+TESTSUITE sdcard_5_erase succeeded
+Running TESTSUITE sdcard_6_perf
+===================================================================
+START - test_1_sequential_read
+sequential read, from block 0:
+     1 blocks/request:   2390 kB/s
+     8 blocks/request:  11329 kB/s
+    64 blocks/request:  19723 kB/s
+   256 blocks/request:  22888 kB/s
+  2048 blocks/request:  24015 kB/s
+ PASS - test_1_sequential_read in 2.335 seconds
+===================================================================
+START - test_2_sequential_write
+sequential write, scratch area:
+     1 blocks/request:    458 kB/s
+     8 blocks/request:   2292 kB/s
+    64 blocks/request:  18141 kB/s
+   256 blocks/request:  21323 kB/s
+  2048 blocks/request:  22988 kB/s
+ PASS - test_2_sequential_write in 7.239 seconds
+===================================================================
+START - test_3_random_read
+random 4 KB read: 500 ops, 1694 ops/s, latency min 300 us, avg 590 us, max 2500 us
+ PASS - test_3_random_read in 0.303 seconds
+===================================================================
+START - test_4_random_write
+random 4 KB write: 500 ops, 947 ops/s, latency min 700 us, avg 1055 us, max 9800 us
+ PASS - test_4_random_write in 0.798 seconds
+===================================================================
+TESTSUITE sdcard_6_perf succeeded
+Running TESTSUITE sdcard_7_concurrency
+===================================================================
+START - test_1_writers_and_reader
+3 writers x 1 MB x 40 rounds and a reader: 17419 ms; a lower-priority thread ran 0 times in that time (17419 if never blocked)
+ PASS - test_1_writers_and_reader in 17.431 seconds
+===================================================================
+TESTSUITE sdcard_7_concurrency succeeded
+Running TESTSUITE sdcard_8_recovery
+===================================================================
+START - test_1_power_cycles
+20 power cycles; slowest card init 16 ms
+ PASS - test_1_power_cycles in 0.366 seconds
+===================================================================
+START - test_2_write_then_power_off
+ PASS - test_2_write_then_power_off in 0.101 seconds
+===================================================================
+START - test_3_unanswered_command
+CID ioctl: -116 (CMD2 is not answered in transfer state)
+ PASS - test_3_unanswered_command in 0.006 seconds
+===================================================================
+TESTSUITE sdcard_8_recovery succeeded
+Running TESTSUITE sdcard_9_soak
+===================================================================
+START - test_1_random_workload
+soak for 600 s over 64 MB
+soak 30 s: 2200 writes (177 MB, 6179 kB/s), 2503 reads (189 MB, 6624 kB/s), 154 erases
+soak 60 s: 4234 writes (343 MB, 5996 kB/s), 4849 reads (368 MB, 6432 kB/s), 301 erases
+soak 90 s: 6336 writes (512 MB, 5968 kB/s), 7376 reads (557 MB, 6492 kB/s), 427 erases
+soak 120 s: 8551 writes (681 MB, 5955 kB/s), 9783 reads (744 MB, 6507 kB/s), 560 erases
+soak 150 s: 10682 writes (841 MB, 5884 kB/s), 12334 reads (942 MB, 6586 kB/s), 703 erases
+soak 180 s: 12893 writes (1016 MB, 5918 kB/s), 14803 reads (1120 MB, 6524 kB/s), 826 erases
+soak 210 s: 14957 writes (1179 MB, 5887 kB/s), 17191 reads (1309 MB, 6536 kB/s), 963 erases
+soak 240 s: 17180 writes (1350 MB, 5899 kB/s), 19644 reads (1492 MB, 6520 kB/s), 1124 erases
+soak 270 s: 19398 writes (1510 MB, 5864 kB/s), 22176 reads (1688 MB, 6559 kB/s), 1282 erases
+soak 300 s: 21596 writes (1663 MB, 5815 kB/s), 24668 reads (1868 MB, 6531 kB/s), 1423 erases
+soak 330 s: 23860 writes (1838 MB, 5841 kB/s), 27251 reads (2064 MB, 6558 kB/s), 1594 erases
+soak 360 s: 26039 writes (1986 MB, 5784 kB/s), 29718 reads (2252 MB, 6560 kB/s), 1750 erases
+soak 390 s: 28295 writes (2160 MB, 5807 kB/s), 32359 reads (2438 MB, 6556 kB/s), 1910 erases
+soak 420 s: 30422 writes (2322 MB, 5799 kB/s), 34759 reads (2632 MB, 6571 kB/s), 2045 erases
+soak 450 s: 32598 writes (2484 MB, 5789 kB/s), 37344 reads (2804 MB, 6534 kB/s), 2200 erases
+soak 480 s: 34929 writes (2651 MB, 5791 kB/s), 40000 reads (3008 MB, 6571 kB/s), 2360 erases
+soak 510 s: 36944 writes (2811 MB, 5781 kB/s), 42326 reads (3190 MB, 6559 kB/s), 2511 erases
+soak 540 s: 39096 writes (2969 MB, 5764 kB/s), 44800 reads (3395 MB, 6592 kB/s), 2645 erases
+soak 570 s: 41090 writes (3133 MB, 5763 kB/s), 47149 reads (3584 MB, 6593 kB/s), 2788 erases
+soak 600 s: 43318 writes (3301 MB, 5769 kB/s), 49622 reads (3764 MB, 6578 kB/s), 2910 erases
+soak 600 s: 43318 writes (3301 MB, 5769 kB/s), 49622 reads (3764 MB, 6578 kB/s), 2910 erases
+ PASS - test_1_random_workload in 152.626 seconds
+===================================================================
+START - test_2_final_verify
+scratch area verified
+ PASS - test_2_final_verify in 3.742 seconds
+===================================================================
+TESTSUITE sdcard_9_soak succeeded
+Running TESTSUITE sdcard_zz_summary
+===================================================================
+START - test_no_recovery_needed
+recoveries needed during the run: 0, of which 0 failed
+ PASS - test_no_recovery_needed in 0.005 seconds
+===================================================================
+TESTSUITE sdcard_zz_summary succeeded
+
+------ TESTSUITE SUMMARY START ------
+
+SUITE PASS - 100.00% [sdcard_1_identify]: pass = 5, fail = 0, skip = 0, total = 5 duration = 0.011 seconds
+ - PASS - [sdcard_1_identify.test_bus_4bit] duration = 0.001 seconds
+ - PASS - [sdcard_1_identify.test_bus_clock_in_spec] duration = 0.003 seconds
+ - PASS - [sdcard_1_identify.test_data_timeout_covers_busy] duration = 0.005 seconds
+ - PASS - [sdcard_1_identify.test_disk_ready] duration = 0.001 seconds
+ - PASS - [sdcard_1_identify.test_ioctls] duration = 0.001 seconds
+
+SUITE PASS - 100.00% [sdcard_2_bootfs]: pass = 5, fail = 0, skip = 0, total = 5 duration = 16.272 seconds
+ - PASS - [sdcard_2_bootfs.test_1_layout] duration = 0.001 seconds
+ - PASS - [sdcard_2_bootfs.test_2_config_txt] duration = 0.001 seconds
+ - PASS - [sdcard_2_bootfs.test_3_files_read_consistently] duration = 10.193 seconds
+ - PASS - [sdcard_2_bootfs.test_4_image_crc_matches_host] duration = 2.693 seconds
+ - PASS - [sdcard_2_bootfs.test_5_multi_block_read_stress] duration = 3.384 seconds
+
+SUITE PASS - 100.00% [sdcard_3_integrity]: pass = 8, fail = 0, skip = 0, total = 8 duration = 6.962 seconds
+ - PASS - [sdcard_3_integrity.test_1_patterns] duration = 0.021 seconds
+ - PASS - [sdcard_3_integrity.test_2_transfer_sizes] duration = 0.620 seconds
+ - PASS - [sdcard_3_integrity.test_3_chunking] duration = 0.313 seconds
+ - PASS - [sdcard_3_integrity.test_4_misaligned_buffers] duration = 0.020 seconds
+ - PASS - [sdcard_3_integrity.test_5_neighbours_untouched] duration = 0.028 seconds
+ - PASS - [sdcard_3_integrity.test_6_overwrite] duration = 0.056 seconds
+ - PASS - [sdcard_3_integrity.test_7_address_bits] duration = 0.025 seconds
+ - PASS - [sdcard_3_integrity.test_8_random_mix] duration = 5.879 seconds
+
+SUITE PASS - 100.00% [sdcard_4_bounds]: pass = 5, fail = 0, skip = 0, total = 5 duration = 5.492 seconds
+ - PASS - [sdcard_4_bounds.test_1_first_blocks] duration = 0.004 seconds
+ - PASS - [sdcard_4_bounds.test_2_last_blocks] duration = 0.007 seconds
+ - PASS - [sdcard_4_bounds.test_3_past_the_end_refused] duration = 0.001 seconds
+ - PASS - [sdcard_4_bounds.test_4_wrapping_range_refused] duration = 0.001 seconds
+ - PASS - [sdcard_4_bounds.test_5_whole_range_sampled] duration = 5.479 seconds
+
+SUITE PASS - 100.00% [sdcard_5_erase]: pass = 3, fail = 0, skip = 0, total = 3 duration = 1.399 seconds
+ - PASS - [sdcard_5_erase.test_1_small_erase_exact] duration = 0.015 seconds
+ - PASS - [sdcard_5_erase.test_2_single_block_then_write] duration = 0.009 seconds
+ - PASS - [sdcard_5_erase.test_3_large_erase] duration = 1.375 seconds
+
+SUITE PASS - 100.00% [sdcard_6_perf]: pass = 4, fail = 0, skip = 0, total = 4 duration = 10.675 seconds
+ - PASS - [sdcard_6_perf.test_1_sequential_read] duration = 2.335 seconds
+ - PASS - [sdcard_6_perf.test_2_sequential_write] duration = 7.239 seconds
+ - PASS - [sdcard_6_perf.test_3_random_read] duration = 0.303 seconds
+ - PASS - [sdcard_6_perf.test_4_random_write] duration = 0.798 seconds
+
+SUITE PASS - 100.00% [sdcard_7_concurrency]: pass = 1, fail = 0, skip = 0, total = 1 duration = 17.431 seconds
+ - PASS - [sdcard_7_concurrency.test_1_writers_and_reader] duration = 17.431 seconds
+
+SUITE PASS - 100.00% [sdcard_8_recovery]: pass = 3, fail = 0, skip = 0, total = 3 duration = 0.473 seconds
+ - PASS - [sdcard_8_recovery.test_1_power_cycles] duration = 0.366 seconds
+ - PASS - [sdcard_8_recovery.test_2_write_then_power_off] duration = 0.101 seconds
+ - PASS - [sdcard_8_recovery.test_3_unanswered_command] duration = 0.006 seconds
+
+SUITE PASS - 100.00% [sdcard_9_soak]: pass = 2, fail = 0, skip = 0, total = 2 duration = 156.368 seconds
+ - PASS - [sdcard_9_soak.test_1_random_workload] duration = 152.626 seconds
+ - PASS - [sdcard_9_soak.test_2_final_verify] duration = 3.742 seconds
+
+SUITE PASS - 100.00% [sdcard_zz_summary]: pass = 1, fail = 0, skip = 0, total = 1 duration = 0.005 seconds
+ - PASS - [sdcard_zz_summary.test_no_recovery_needed] duration = 0.005 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+PROJECT EXECUTION SUCCESSFUL

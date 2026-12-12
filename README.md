@@ -19,7 +19,7 @@ results and fixes that can be offered upstream.
   long as the spec allows for a card's busy after a write or erase
   (finding 1). `sdhost-data-timeout.patch` sets the controller's data
   timeout to 1 s at every bus clock; it was 314 ms at 50 MHz (finding 4;
-  confirmed on the Pi at 25 MHz, 50 MHz still to run).
+  confirmed on the Pi at 25 and 50 MHz).
 - **On a real Pi 3A+ with a 64 GB SDXC card, with the fix** (21 October
   2026, [log](docs/reviews/logs/2026-10-21-sd-qual-pi3a-sdxc64-run8-corrected.log)):
   every qualification test passed except finding 4 (a 314 ms data timeout)
@@ -53,6 +53,12 @@ results and fixes that can be offered upstream.
   **every test passed**. The bus is 4 bits wide through main's own fix,
   the data timeout is 1 s, and a lower-priority thread still never ran
   during transfers (finding 6).
+- **A 16 GB High Speed card on Zephyr main** (12 December 2026, sixteenth
+  run, [log](docs/reviews/logs/2026-12-12-sd-qual-pi3a-sd16gb-run16.log)):
+  **every test passed at 50 MHz**, the first run at that speed with no
+  failure: the data timeout is now 1000 ms there (314 ms before, finding
+  4). Reads reach 24.0 MB/s, writes 23.0 MB/s; the soak wrote 3.3 GB and
+  read 3.8 GB.
 - **Zephyr's own suites** on the same Pi and card: `sdhc` 5/5,
   `disk_access` 3/3.
 - **Upstream:** the SD stack's range-check fix, Zephyr PR
