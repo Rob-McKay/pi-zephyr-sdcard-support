@@ -4,7 +4,8 @@ The fix, [#123216](https://github.com/zephyrproject-rtos/zephyr/pull/123216)
 (`sd: check read and write ranges for overflow`), **merged into Zephyr
 main on 17 November 2026** as `f513d993a397`. It had the fix only.
 
-Its test is ready here as a follow-up PR of its own, if you want one:
+Its test is kept here, but **won't be posted upstream** (the repository
+owner's decision, 12 December 2026). For reference:
 
 | File | What |
 |---|---|
