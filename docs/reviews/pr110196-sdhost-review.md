@@ -136,6 +136,8 @@ No caller in the pinned Zephyr passes `SDHC_TIMEOUT_FOREVER` today (checked in `
 - Spin only for short waits, then sleep (`k_usleep()` / `k_yield()` in the delay statement). Note that line 278 explains why the data state machine poll must not be slowed during multi-block reads, so keep that one tight but bounded.
 - In the longer term, use the controller interrupt; the binding already declares it.
 
+**Left to be fixed upstream** (the repository owner's decision, 12 December 2026): this repository carries no patch for it. It is still seen on every card (the lower-priority thread ran 0 times in qualification suite 7, runs 4-16), and goes upstream with the other findings. The BCM2835 DMA driver, which a fix that frees the CPU during transfers would use, has been in Zephyr main since 18 November 2026 (`edbf4efca89`).
+
 ### 7. `bias-pull-up` not applied on BCM2710 (Medium, dependency)
 
 **Where:** the PR's `sdhost_gpio48` pinctrl group (`bias-pull-up` on CMD and DAT0-3), applied by `drivers/pinctrl/pinctrl_bcm2711.c` (lines 26-63 in the pinned Zephyr).
