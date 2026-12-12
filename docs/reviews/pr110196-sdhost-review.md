@@ -606,9 +606,11 @@ Card timings above are from the SD Association's **SD Specifications Part 1, Phy
 ## To do
 
 - [x] **First hardware runs** ([section 7](#7-results-on-a-real-pi-3a)): two, reads only; findings 2 and 4 reproduced, finding 12 found and reproduced in every multi-block read test.
-- [ ] **Flash the qualification image** (`out/sd-qual-test/sdcard.img`) to
+- [x] **Flash the qualification image** (`out/sd-qual-test/sdcard.img`) to
   a spare card, so the write, erase, concurrency, recovery and soak suites
-  run too.
+  run too: done from the fourth run on, on four cards (2 GB, 16 GB, 32 GB
+  and 64 GB SDXC); the latest, the fifteenth and sixteenth, passed every
+  test ([section 7](#7-results-on-a-real-pi-3a)).
 - [ ] **Test on a real Pi 3A+.** Run `make sd-hw-test` on a **spare**
   card ([section 6.1](#61-on-a-real-pi-3a)) and keep the console log.
   Try at least one SDXC card (over 32 GB) for findings 1 and 4, and a
