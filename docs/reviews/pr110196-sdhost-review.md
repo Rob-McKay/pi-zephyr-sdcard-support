@@ -566,7 +566,7 @@ So far finding 12 has struck in all nine tests that repeat multi-block reads, ac
 
 **Seventeenth run**, 12 December 2026, the same build (`zephyr.bin` CRC-32 `deb8bbad`, Zephyr main `467e846b12e6`) on the **64 GB SDXC card** of runs 2-9 (124,735,488 blocks, 60,906 MB: SDXC, [PLS §3.3.2](#ref-capacity)), High Speed: 4 bits at **50 MHz** ([log](logs/2026-12-12-sd-qual-pi3a-sdxc64-run17.log)). **Every test passed**: 37 tests in 10 suites, the 600 s soak and its final verify, and no recovery. This is the card finding 4 is about (an SDXC card may stay busy for up to 500 ms on a write), and the first run on it with nothing failing: in every earlier run it failed finding 4's check.
 
-| Area | Result (64 GB SDXC card, seventeenth run; the ninth run, v4.4 era, in brackets) |
+| Area | Result (64 GB SDXC card, seventeenth run; the ninth run, on the same card, in brackets) |
 |---|---|
 | **Finding 4** (`sdhost-data-timeout.patch`) | **SDTOUT 50,000,000 cycles = 1000 ms at 50 MHz** (314 ms): `test_data_timeout_covers_busy` passes on an SDXC card |
 | Speed | Sequential reads to 24.0 MB/s (23.5), writes to 19.2 MB/s (20.9); the multi-block stress test 1,000 reads, 123,534 blocks at 21.3 MB/s (20.3) |
