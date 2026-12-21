@@ -78,7 +78,9 @@ results and fixes that can be offered upstream.
   main on 17 November 2026**, and the pin includes it. The rest isn't
   posted yet
   ([UPSTREAM.md](docs/UPSTREAM.md)).
-- **Zephyr pin:** main `467e846b12e6` (11 December 2026); it moves to
+- **Zephyr pin:** main `69b0171c042` (21 December 2026; the hardware
+  runs 15-17 used `467e846b12e6`; main has not changed the driver since,
+  and its SD stack changes are for DDR50 and SDIO only); it moves to
   the v4.6.0 tag at release (scheduled for April 2027). Main has the
   driver itself (#110196 merged on 22 November, unchanged from the head
   tested here, without this repository's fixes), #123216 and its own fix
