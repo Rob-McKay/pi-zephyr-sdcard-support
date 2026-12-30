@@ -5,7 +5,7 @@
 # This repository is the manifest ("T2" topology): `west init -l` from here
 # fetches the pinned Zephyr, and no modules: the tests need none.
 #
-# The pin is a main-branch commit of the v4.6 development cycle (21
+# The pin is a main-branch commit of the v4.6 development cycle (30
 # December 2026): main has the SDHost driver (PR #110196, merged as
 # dde0e0565b0) and the other Raspberry Pi work that release branches won't
 # get. Move it to the v4.6.0 tag once that is released (scheduled for
@@ -18,7 +18,7 @@ manifest:
   projects:
     - name: zephyr
       remote: zephyrproject-rtos
-      revision: 69b0171c0427674907680d92fcfbca3603b885f9
+      revision: ccd07d00e1904a5d1fd5e615de986e6d96242723
       # No module imports; but Zephyr's west extensions ("west build",
       # "west patch") still have to be named.
       west-commands: scripts/west-commands.yml
